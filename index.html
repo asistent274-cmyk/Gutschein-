@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Gutscheine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#2a1b3d; --paper:#fff4f1; --ink:#2a1b3d; --muted:#7a6a86; --accent:#e63e5c; --line:#dcc6cb; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  html, body { margin:0; }
+  body { min-height:100svh; background:var(--bg); color:var(--ink); font-family:"DM Sans",system-ui,sans-serif; padding:max(24px,env(safe-area-inset-top)) 20px max(32px,env(safe-area-inset-bottom)); }
+  .wrap { max-width:480px; margin:0 auto; }
+  .card, .panel { background:var(--paper); border-radius:20px; padding:36px 28px; box-shadow:0 24px 60px rgba(0,0,0,.45); }
+  .card { margin-top:10vh; }
+  .panel { padding:26px 24px; margin-bottom:18px; box-shadow:none; }
+  h1 { margin:0 0 18px; font-family:"Fraunces",Georgia,serif; font-weight:900; font-size:clamp(2.1rem,9vw,2.9rem); line-height:1.05; letter-spacing:-.01em; color:var(--accent); }
+  h2 { margin:0 0 14px; font-family:"Fraunces",Georgia,serif; font-weight:900; font-size:1.5rem; }
+  label { display:block; margin-top:14px; font-weight:500; }
+  input, select, textarea { width:100%; font:inherit; font-size:1rem; padding:12px 14px; margin-top:6px; border:2px solid var(--line); border-radius:12px; background:#fff; color:var(--ink); }
+  textarea { min-height:100px; resize:vertical; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .hint { color:var(--muted); font-size:.9rem; margin:4px 0 0; line-height:1.45; }
+  .err { margin:14px 0 0; color:#b3122f; min-height:1.4em; }
+  button { font:inherit; font-weight:500; color:#fff; background:var(--accent); border:0; border-radius:999px; padding:14px 24px; margin-top:18px; cursor:pointer; transition:transform .15s; }
+  button:active { transform:scale(.96); }
+  button:disabled { background:var(--line); color:var(--muted); cursor:default; transform:none; }
+  button.alt { background:#fff; color:var(--ink); border:2px solid var(--line); }
+  button.big { display:block; width:100%; margin-top:12px; padding:20px 24px; font-size:1.1rem; border-radius:16px; }
+  button.small { padding:8px 14px; margin:0; font-size:.9rem; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 20px; }
+  .tabs button { margin:0; padding:10px 16px; font-size:.95rem; background:rgba(255,255,255,.14); color:#fff; }
+  .tabs button.on { background:var(--paper); color:var(--ink); }
+  .row { display:flex; align-items:center; gap:14px; padding:14px 0; border-top:1px solid var(--line); }
+  .row:first-of-type { border-top:0; }
+  .grow { flex:1; min-width:0; }
+  .kat { display:inline-block; margin:0 8px 6px 0; padding:3px 12px; border:2px solid var(--accent); border-radius:999px; color:var(--accent); font-size:.85rem; font-weight:500; }
+  .ticket { position:relative; background:var(--paper); border-radius:20px; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,.45); margin-bottom:26px; }
+  .top { padding:40px 28px 32px; }
+  .to { margin:0 0 12px; font-size:1.05rem; color:var(--muted); }
+  .text { margin:0 0 20px; font-size:1.08rem; line-height:1.55; max-width:38ch; }
+  .terms { margin:0; font-size:.9rem; line-height:1.5; color:var(--muted); }
+  .perf { position:relative; height:0; margin:0 22px; border-top:2px dashed var(--line); }
+  .perf::before, .perf::after { content:""; position:absolute; top:-13px; width:24px; height:24px; border-radius:50%; background:var(--bg); }
+  .perf::before { left:-34px; } .perf::after { right:-34px; }
+  .stub { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:22px 28px 26px; }
+  .stub button { margin:0; background:var(--accent); }
+  .stub button:disabled { background:var(--line); }
+  .from { font-family:"Fraunces",Georgia,serif; font-weight:600; font-size:1.15rem; }
+  .stamp { position:absolute; top:34%; left:50%; padding:8px 22px 10px; border:5px solid var(--accent); border-radius:12px; color:var(--accent); text-align:center; font-family:"Fraunces",Georgia,serif; font-weight:900; font-size:2.2rem; line-height:1.1; background:rgba(255,244,241,.55); opacity:0; pointer-events:none; transform:translate(-50%,-50%) rotate(-12deg) scale(2.2); }
+  .stamp small { display:block; font-family:"DM Sans",system-ui,sans-serif; font-weight:500; font-size:.85rem; }
+  .done .stamp { opacity:.92; transform:translate(-50%,-50%) rotate(-12deg) scale(1); transition:transform .35s cubic-bezier(.2,1.5,.4,1), opacity .12s; }
+  .herErr { color:#ffb3c0; min-height:1.4em; }
+  @media (prefers-reduced-motion: reduce) { .done .stamp, button { transition:none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <main class="card" id="msgCard" hidden><p>Hier gibt es nichts zu sehen.</p></main>
+
+  <main class="card" id="loginCard" hidden>
+    <form id="loginForm">
+      <h1>Für dich</h1>
+      <label for="mail">E-Mail-Adresse</label>
+      <input id="mail" type="email" autocomplete="username" required>
+      <label for="pw">Passwort</label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+      <button type="submit">Anmelden</button>
+      <p class="err" id="loginErr" role="alert"></p>
+    </form>
+    <div id="firstBox" hidden>
+      <p class="hint" style="margin-top:20px">Noch nicht eingerichtet?</p>
+      <button type="button" class="alt small" id="goSetup" style="margin:8px 8px 0 0">Erstmalig einrichten</button>
+      <button type="button" class="alt small" id="goDemo" style="margin-top:8px">Demo ansehen</button>
+    </div>
+  </main>
+
+  <main class="card" id="setupCard" hidden>
+    <form id="setupForm">
+      <h1>Einrichten</h1>
+      <div class="two">
+        <div><label for="sFrom">Dein Vorname</label><input id="sFrom" autocomplete="off" required></div>
+        <div><label for="sName">Ihr Vorname</label><input id="sName" autocomplete="off" required></div>
+      </div>
+      <label for="sMy">Deine E-Mail-Adresse</label>
+      <input id="sMy" type="email" value="janfischer1703@gmail.com" required>
+      <label for="sHer">Ihre E-Mail-Adresse</label>
+      <input id="sHer" type="email" autocomplete="off" required>
+      <label for="sPw">Passwort für euch beide</label>
+      <input id="sPw" type="password" autocomplete="new-password" required>
+      <p class="hint">Mindestens 8 Zeichen. Sag es ihr, aber schick es nicht zusammen mit dem Link.</p>
+      <button type="submit">Einrichten</button>
+      <p class="err" id="setupErr" role="alert"></p>
+    </form>
+  </main>
+
+  <div id="app" hidden>
+    <nav class="tabs" id="tabs">
+      <button type="button" data-v="menu">Start</button>
+      <button type="button" data-v="list">Übersicht</button>
+      <button type="button" data-v="new">Neu</button>
+      <button type="button" data-v="her">Ihre Ansicht</button>
+      <button type="button" id="logout">Abmelden</button>
+    </nav>
+
+    <p class="hint" id="demoNote" style="color:#fff" hidden>Demo: Nichts davon wird gespeichert.</p>
+
+    <section id="vMenu" hidden>
+      <div class="panel">
+        <h2>Was möchtest du tun?</h2>
+        <button type="button" class="big" data-go="list">Gutscheine ansehen</button>
+        <button type="button" class="big" data-go="new">Gutscheine erstellen</button>
+        <button type="button" class="alt small" id="logout2" style="margin-top:22px">Abmelden</button>
+      </div>
+    </section>
+
+    <section id="vList" hidden>
+      <div class="panel">
+        <h2>Gutscheine</h2>
+        <div id="listBox"></div>
+        <button type="button" class="alt small" id="refresh" style="margin-top:14px">Aktualisieren</button>
+        <p class="hint" id="listMsg" role="status"></p>
+      </div>
+      <div class="panel">
+        <h2>Einladungslink für sie</h2>
+        <p class="hint">Damit öffnet sie die Seite auf ihrem Handy. Anmelden kann sie sich nur mit ihrer E-Mail-Adresse und dem Passwort.</p>
+        <button type="button" id="invite">Link kopieren</button>
+        <p class="hint" id="inviteMsg" role="status"></p>
+      </div>
+    </section>
+
+    <section id="vNew" hidden>
+      <form class="panel" id="newForm">
+        <h2>Neuer Gutschein</h2>
+        <label for="kat">Kategorie</label>
+        <select id="kat">
+          <option>Zärtlichkeit</option><option>Sex</option><option>Zeit zu zweit</option>
+          <option>Verwöhnen</option><option>Überraschung</option><option value="__own">Eigene Kategorie …</option>
+        </select>
+        <input id="katOwn" autocomplete="off" placeholder="Name der Kategorie" hidden>
+        <label for="title">Titel</label>
+        <input id="title" autocomplete="off" required>
+        <label for="text">Was bedeutet der Gutschein?</label>
+        <textarea id="text" required></textarea>
+        <div class="two">
+          <div><label for="ab">Gültig ab</label><input id="ab" type="date" required></div>
+          <div><label for="bis">Gültig bis</label><input id="bis" type="date" required></div>
+        </div>
+        <button type="submit">Gutschein anlegen</button>
+        <p class="err" id="newErr" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="vHer" hidden>
+      <div id="herBox"></div>
+      <p class="herErr" id="herErr" role="alert"></p>
+    </section>
+  </div>
+</div>
+
+<script>
+  var $ = function (id) { return document.getElementById(id); };
+  var COLORS = { "Zärtlichkeit": "#c2476f", "Sex": "#b3122f", "Zeit zu zweit": "#2f6aa8", "Verwöhnen": "#7a4cb8", "Überraschung": "#b36a00" };
+  function colorOf(k) { return COLORS[k] || "#e63e5c"; }
+
+  var DEMO = false, DEMO_DB = {};
+
+  // <crypto>
+  var API = "https://jsonblob.com/api/jsonBlob";
+  var HDR = { "Content-Type": "application/json", "Accept": "application/json" };
+
+  function toB64u(u8) { var s = ""; for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function fromB64u(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  async function aesKey(pw, salt, usage) {
+    var km = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey({ name: "PBKDF2", salt: salt, iterations: 200000, hash: "SHA-256" }, km, { name: "AES-GCM", length: 256 }, false, [usage]);
+  }
+  async function seal(obj, pw) {
+    var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    var ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, await aesKey(pw, salt, "encrypt"), new TextEncoder().encode(JSON.stringify(obj))));
+    var all = new Uint8Array(28 + ct.length); all.set(salt); all.set(iv, 16); all.set(ct, 28);
+    return toB64u(all);
+  }
+  async function unseal(s, pw) {
+    var raw = fromB64u(s);
+    var pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: raw.slice(16, 28) }, await aesKey(pw, raw.slice(0, 16), "decrypt"), raw.slice(28));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+  async function call(url, opts) {
+    var r;
+    try { r = await fetch(url, opts); } catch (e) { throw new Error("net"); }
+    if (!r.ok) throw new Error("net");
+    return r;
+  }
+  async function create(obj, pw) {
+    var r = await call(API, { method: "POST", headers: HDR, body: JSON.stringify({ d: await seal(obj, pw) }) });
+    var loc = r.headers.get("Location") || r.headers.get("X-jsonblob");
+    if (!loc) throw new Error("noid");
+    return loc.split("/").pop();
+  }
+  async function read(id, pw) { if (DEMO) return JSON.parse(JSON.stringify(DEMO_DB[id])); var r = await call(API + "/" + id, { headers: HDR }); var j = await r.json(); return unseal(j.d, pw); }
+  async function write(id, obj, pw) { if (DEMO) { DEMO_DB[id] = JSON.parse(JSON.stringify(obj)); return; } await call(API + "/" + id, { method: "PUT", headers: HDR, body: JSON.stringify({ d: await seal(obj, pw) }) }); }
+  // </crypto>
+
+  function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function fmt(d) { return d.toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" }); }
+  function h(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function showOnly(id) { ["msgCard", "loginCard", "setupCard", "app"].forEach(function (i) { $(i).hidden = i !== id; }); }
+  function startOf(v) { return new Date(v.ab + "T00:00:00"); }
+  function endOf(v) { return new Date(v.bis + "T23:59:59"); }
+  function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function randId() { return Array.from(crypto.getRandomValues(new Uint8Array(6)), function (b) { return (b % 36).toString(36); }).join(""); }
+
+  var S = { space: null, role: null, pw: null, A: null, B: null };
+
+  // ---------- Anmeldung ----------
+  async function enter(email, pw) {
+    var A = await read(S.space.a, pw);
+    var m = email.trim().toLowerCase();
+    var role = m === A.admin.toLowerCase() ? "admin" : (m === A.sie.toLowerCase() ? "sie" : null);
+    if (!role) throw new Error("role");
+    var B;
+    try { B = await read(S.space.b, pw); } catch (e) { if (e.message === "net") throw e; B = { r: {} }; }
+    S.A = A; S.B = B; S.role = role; S.pw = pw;
+    if (!DEMO) lsSet("gs-login", { m: email.trim(), p: pw });
+    $("demoNote").hidden = !DEMO;
+    showOnly("app");
+    $("tabs").querySelectorAll("button[data-v]").forEach(function (b) { b.hidden = role !== "admin"; });
+    setView(role === "admin" ? "menu" : "her");
+  }
+
+  function setView(v) {
+    $("tabs").hidden = v === "menu";
+    ["menu", "list", "new", "her"].forEach(function (n) {
+      $("v" + n.charAt(0).toUpperCase() + n.slice(1)).hidden = n !== v;
+    });
+    $("tabs").querySelectorAll("button[data-v]").forEach(function (b) { b.classList.toggle("on", b.dataset.v === v); });
+    if (v === "list") renderList();
+    if (v === "her") renderHer(S.role === "admin");
+    window.scrollTo(0, 0);
+  }
+
+  function onNav(e) { var d = e.target.dataset, v = d && (d.v || d.go); if (v) setView(v); }
+  $("tabs").addEventListener("click", onNav);
+  $("vMenu").addEventListener("click", onNav);
+  function logout() { lsDel("gs-login"); location.reload(); }
+  $("logout").addEventListener("click", logout);
+  $("logout2").addEventListener("click", logout);
+
+  $("loginForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    $("loginErr").textContent = "";
+    if (!S.space) { $("loginErr").textContent = "Hier gibt es nichts zu sehen."; return; }
+    enter($("mail").value, $("pw").value).catch(function (err) {
+      $("loginErr").textContent = err.message === "net" ? "Keine Verbindung zum Speicher. Versuch es gleich nochmal." : "Hier gibt es nichts zu sehen.";
+    });
+  });
+
+  // ---------- Einrichten (nur du, über …#neu) ----------
+  $("setupForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var err = $("setupErr"); err.textContent = "";
+    var pw = $("sPw").value;
+    if (pw.length < 8) { err.textContent = "Das Passwort braucht mindestens 8 Zeichen."; return; }
+    var f = { admin: $("sMy").value.trim(), sie: $("sHer").value.trim(), name: $("sName").value.trim(), von: $("sFrom").value.trim(), vouchers: [] };
+    try {
+      var a = await create(f, pw), b = await create({ r: {} }, pw);
+      S.space = { a: a, b: b }; lsSet("gs-space", S.space);
+      history.replaceState(null, "", location.pathname + location.search);
+      await enter(f.admin, pw);
+    } catch (ex) {
+      err.textContent = ex.message === "noid" ? "Der Speicherdienst hat keine Adresse zurückgegeben." : "Keine Verbindung zum Speicherdienst. Versuch es gleich nochmal.";
+    }
+  });
+
+  // ---------- Deine Übersicht ----------
+  function statusText(v) {
+    var red = S.B.r[v.id], now = Date.now();
+    if (red) return "Eingelöst am " + red;
+    if (now > endOf(v)) return "Abgelaufen am " + fmt(endOf(v));
+    if (now < startOf(v)) return "Noch nicht gültig, ab " + fmt(startOf(v));
+    return "Offen, gültig bis " + fmt(endOf(v));
+  }
+
+  function renderList() {
+    var box = $("listBox"); box.textContent = "";
+    if (!S.A.vouchers.length) box.appendChild(h("p", "hint", "Noch keine Gutscheine. Lege unter „Neu“ den ersten an."));
+    S.A.vouchers.forEach(function (v) {
+      var row = h("div", "row"), main = h("div", "grow");
+      var k = h("span", "kat", v.kat || "Ohne Kategorie"); k.style.setProperty("--accent", colorOf(v.kat));
+      main.appendChild(k);
+      main.appendChild(h("strong", null, v.titel));
+      main.appendChild(h("div", "hint", statusText(v)));
+      var del = h("button", "alt small", "Löschen");
+      del.onclick = async function () {
+        if (!confirm("Gutschein „" + v.titel + "“ wirklich löschen?")) return;
+        try {
+          var A = await read(S.space.a, S.pw);
+          A.vouchers = A.vouchers.filter(function (x) { return x.id !== v.id; });
+          await write(S.space.a, A, S.pw); S.A = A; renderList();
+        } catch (e) { $("listMsg").textContent = "Löschen hat nicht geklappt. Versuch es nochmal."; }
+      };
+      row.appendChild(main); row.appendChild(del); box.appendChild(row);
+    });
+  }
+
+  $("refresh").addEventListener("click", async function () {
+    var msg = $("listMsg"); msg.textContent = "";
+    try {
+      S.A = await read(S.space.a, S.pw);
+      S.B = await read(S.space.b, S.pw);
+      renderList(); msg.textContent = "Stand von " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr.";
+    } catch (e) { msg.textContent = "Aktualisieren hat nicht geklappt. Versuch es nochmal."; }
+  });
+
+  $("invite").addEventListener("click", function () {
+    var link = location.origin + location.pathname + "#" + S.space.a + "." + S.space.b;
+    var msg = $("inviteMsg");
+    if (navigator.share) { navigator.share({ title: "Ein Gutschein für dich", url: link }).catch(function () {}); return; }
+    try { navigator.clipboard.writeText(link); msg.textContent = "Link kopiert."; } catch (e) { msg.textContent = link; }
+  });
+
+  // ---------- Neuer Gutschein ----------
+  $("kat").addEventListener("change", function () { $("katOwn").hidden = this.value !== "__own"; });
+  $("ab").value = iso(new Date());
+  var nextYear = new Date(); nextYear.setFullYear(nextYear.getFullYear() + 1);
+  $("bis").value = iso(nextYear);
+
+  $("newForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var err = $("newErr"); err.textContent = "";
+    var v = {
+      id: randId(),
+      kat: $("kat").value === "__own" ? $("katOwn").value.trim() : $("kat").value,
+      titel: $("title").value.trim(), text: $("text").value.trim(), ab: $("ab").value, bis: $("bis").value
+    };
+    if (!v.kat) { err.textContent = "Bitte eine Kategorie angeben."; return; }
+    if (v.bis < v.ab) { err.textContent = "„Gültig bis“ liegt vor „Gültig ab“."; return; }
+    try {
+      var A = await read(S.space.a, S.pw);
+      A.vouchers.push(v);
+      await write(S.space.a, A, S.pw); S.A = A;
+      $("title").value = ""; $("text").value = "";
+      setView("list");
+    } catch (ex) { err.textContent = "Speichern hat nicht geklappt. Versuch es nochmal."; }
+  });
+
+  // ---------- Ihre Ansicht ----------
+  function stampIn(t, label, date) {
+    var st = h("div", "stamp", label); st.appendChild(h("small", null, date || ""));
+    t.appendChild(st); void t.offsetWidth; t.classList.add("done");
+  }
+
+  function ticket(v, preview) {
+    var now = Date.now(), red = S.B.r[v.id];
+    var t = h("div", "ticket"); t.style.setProperty("--accent", colorOf(v.kat));
+    var top = h("section", "top");
+    if (v.kat) top.appendChild(h("span", "kat", v.kat));
+    top.appendChild(h("p", "to", "Für " + S.A.name));
+    top.appendChild(h("h1", null, v.titel));
+    top.appendChild(h("p", "text", v.text));
+    top.appendChild(h("p", "terms", "Gültig vom " + fmt(startOf(v)) + " bis " + fmt(endOf(v)) + "."));
+    t.appendChild(top); t.appendChild(h("div", "perf"));
+    var stub = h("section", "stub"); stub.appendChild(h("span", "from", "Von " + S.A.von));
+    var btn = h("button", null, "Gutschein einlösen");
+    stub.appendChild(btn); t.appendChild(stub);
+    if (red) { btn.disabled = true; btn.textContent = "Eingelöst"; stampIn(t, "Eingelöst", red); }
+    else if (now > endOf(v)) { btn.disabled = true; btn.textContent = "Abgelaufen"; stampIn(t, "Abgelaufen", fmt(endOf(v))); }
+    else if (now < startOf(v)) { btn.disabled = true; btn.textContent = "Ab " + fmt(startOf(v)); }
+    else if (preview) { btn.disabled = true; btn.textContent = "Nur Vorschau"; }
+    else btn.onclick = function () { redeem(v, btn); };
+    return t;
+  }
+
+  function renderHer(preview) {
+    var box = $("herBox"); box.textContent = ""; $("herErr").textContent = "";
+    if (!S.A.vouchers.length) { box.appendChild(h("p", "hint", "Hier ist noch nichts.")).style.color = "#fff"; return; }
+    S.A.vouchers.forEach(function (v) { box.appendChild(ticket(v, preview)); });
+  }
+
+  async function redeem(v, btn) {
+    btn.disabled = true; btn.textContent = "Einen Moment …"; $("herErr").textContent = "";
+    var date = fmt(new Date());
+    try {
+      var B;
+      try { B = await read(S.space.b, S.pw); } catch (e) { if (e.message === "net") throw e; B = { r: {} }; }
+      B.r[v.id] = date;
+      await write(S.space.b, B, S.pw); S.B = B;
+    } catch (e) {
+      btn.disabled = false; btn.textContent = "Gutschein einlösen";
+      $("herErr").textContent = "Das hat gerade nicht geklappt. Prüfe die Verbindung und versuch es nochmal.";
+      return;
+    }
+    btn.textContent = "Eingelöst";
+    stampIn(btn.closest(".ticket"), "Eingelöst", date);
+    if (DEMO) return;
+    try {
+      fetch("https://formsubmit.co/ajax/" + S.A.admin, {
+        method: "POST", headers: HDR,
+        body: JSON.stringify({ _subject: "Gutschein eingelöst: " + v.titel, message: S.A.name + " hat den Gutschein „" + v.titel + "“ am " + date + " eingelöst." })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  // ---------- Demo ----------
+  $("goSetup").addEventListener("click", function () { showOnly("setupCard"); });
+  $("goDemo").addEventListener("click", function () {
+    var a = iso(new Date()), n = new Date(); n.setFullYear(n.getFullYear() + 1);
+    DEMO = true;
+    DEMO_DB = {
+      a: { admin: "du@demo.de", sie: "sie@demo.de", name: "Anna", von: "Max", vouchers: [
+        { id: "d1", kat: "Zärtlichkeit", titel: "Eine Stunde nur kuscheln", text: "Ohne Handy, ohne Plan. Du bestimmst, wie lange.", ab: a, bis: iso(n) },
+        { id: "d2", kat: "Zeit zu zweit", titel: "Ein Abend nur für uns zwei", text: "Ich koche, du suchst den Film aus.", ab: a, bis: iso(n) },
+        { id: "d3", kat: "Überraschung", titel: "Wochenende weg", text: "Du packst nur eine Tasche, den Rest regle ich.", ab: a, bis: iso(n) } ] },
+      b: { r: { d2: "3. Dezember 2026" } }
+    };
+    S.space = { a: "a", b: "b" };
+    enter("du@demo.de", "demo");
+  });
+
+  // ---------- Start ----------
+  (function init() {
+    var hash = location.hash.slice(1);
+    if (/^[\w-]+\.[\w-]+$/.test(hash)) {
+      var p = hash.split(".");
+      lsSet("gs-space", { a: p[0], b: p[1] });
+      history.replaceState(null, "", location.pathname + location.search);
+      lsDel("gs-login");
+    }
+    S.space = lsGet("gs-space");
+    if (!S.space) {
+      if (hash === "neu") { showOnly("setupCard"); return; }
+      $("firstBox").hidden = false; showOnly("loginCard"); return;
+    }
+    var saved = lsGet("gs-login");
+    if (saved) enter(saved.m, saved.p).catch(function () { showOnly("loginCard"); });
+    else showOnly("loginCard");
+  })();
+</script>
+</body>
+</html>
